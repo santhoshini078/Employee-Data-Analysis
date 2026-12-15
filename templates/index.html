@@ -1,0 +1,303 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Employee Data Analysis</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            padding: 30px 15px;
+            font-family: Arial, sans-serif;
+            background: #f3f5f9;
+            color: #263247;
+        }
+
+        .container {
+            max-width: 1100px;
+            margin: auto;
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 4px 18px rgba(0,0,0,0.08);
+        }
+
+        h1 {
+            text-align: center;
+            color: #263d73;
+            margin-bottom: 8px;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #68758a;
+            margin-bottom: 30px;
+        }
+
+        .filters {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 20px;
+        }
+
+        .field label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: bold;
+        }
+
+        select {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ccd3df;
+            border-radius: 6px;
+            background: white;
+            font-size: 15px;
+        }
+
+        .buttons {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-top: 28px;
+        }
+
+        button, .reset {
+            padding: 12px 30px;
+            border: none;
+            border-radius: 6px;
+            font-size: 15px;
+            cursor: pointer;
+            text-decoration: none;
+        }
+
+        button {
+            background: #3156a3;
+            color: white;
+        }
+
+        button:hover {
+            background: #203e7e;
+        }
+
+        .reset {
+            background: #e7ebf2;
+            color: #263247;
+        }
+
+        .result-heading {
+            margin-top: 35px;
+            padding: 15px;
+            background: #edf3ff;
+            border-radius: 7px;
+            color: #263d73;
+        }
+
+        .table-container {
+            overflow-x: auto;
+            margin-top: 15px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 14px;
+        }
+
+        th, td {
+            padding: 12px;
+            border: 1px solid #e0e4eb;
+            text-align: center;
+            white-space: nowrap;
+        }
+
+        th {
+            background: #3156a3;
+            color: white;
+        }
+
+        tr:nth-child(even) {
+            background: #f5f7fb;
+        }
+
+        .no-results {
+            text-align: center;
+            padding: 25px;
+            color: #b33b3b;
+        }
+
+        @media (max-width: 600px) {
+            .filters {
+                grid-template-columns: 1fr;
+            }
+
+            .container {
+                padding: 20px 15px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+<div class="container">
+
+    <h1>Employee Data Analysis</h1>
+    <p class="subtitle">
+        Search and filter employees using different criteria
+    </p>
+
+    <form method="POST">
+
+        <div class="filters">
+
+            <div class="field">
+                <label>Education</label>
+                <select name="education">
+                    <option value="All">All Education</option>
+                    {% for item in education_options %}
+                    <option value="{{ item }}"
+                    {% if filters.education == item %}selected{% endif %}>
+                        {{ item }}
+                    </option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="field">
+                <label>Joining Year</label>
+                <select name="joining_year">
+                    <option value="All">All Years</option>
+                    {% for item in joining_year_options %}
+                    <option value="{{ item }}"
+                    {% if filters.joining_year == item|string %}selected{% endif %}>
+                        {{ item }}
+                    </option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="field">
+                <label>City</label>
+                <select name="city">
+                    <option value="All">All Cities</option>
+                    {% for item in city_options %}
+                    <option value="{{ item }}"
+                    {% if filters.city == item %}selected{% endif %}>
+                        {{ item }}
+                    </option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="field">
+                <label>Payment Tier</label>
+                <select name="payment_tier">
+                    <option value="All">All Tiers</option>
+                    {% for item in tier_options %}
+                    <option value="{{ item }}"
+                    {% if filters.payment_tier == item|string %}selected{% endif %}>
+                        Tier {{ item }}
+                    </option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="field">
+                <label>Age Group</label>
+                <select name="age_group">
+                    <option value="All">All Ages</option>
+                    <option value="10-20" {% if filters.age_group == "10-20" %}selected{% endif %}>10-20</option>
+                    <option value="20-30" {% if filters.age_group == "20-30" %}selected{% endif %}>20-30</option>
+                    <option value="30-40" {% if filters.age_group == "30-40" %}selected{% endif %}>30-40</option>
+                    <option value="40-50" {% if filters.age_group == "40-50" %}selected{% endif %}>40-50</option>
+                </select>
+            </div>
+
+            <div class="field">
+                <label>Gender</label>
+                <select name="gender">
+                    <option value="All">All Genders</option>
+                    {% for item in gender_options %}
+                    <option value="{{ item }}"
+                    {% if filters.gender == item %}selected{% endif %}>
+                        {{ item }}
+                    </option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="field">
+                <label>Ever Benched</label>
+                <select name="ever_benched">
+                    <option value="All">All</option>
+                    <option value="Yes" {% if filters.ever_benched == "Yes" %}selected{% endif %}>Yes</option>
+                    <option value="No" {% if filters.ever_benched == "No" %}selected{% endif %}>No</option>
+                </select>
+            </div>
+
+            <div class="field">
+                <label>Leave</label>
+                <select name="leave">
+                    <option value="All">All</option>
+                    <option value="Yes" {% if filters.leave == "Yes" %}selected{% endif %}>Yes</option>
+                    <option value="No" {% if filters.leave == "No" %}selected{% endif %}>No</option>
+                </select>
+            </div>
+
+        </div>
+
+        <div class="buttons">
+            <button type="submit">Find Employees</button>
+            <a href="/" class="reset">Reset Filters</a>
+        </div>
+
+    </form>
+
+    {% if show_results %}
+
+    <div class="result-heading">
+        <h3>Search Results</h3>
+        <h2>Total Matching Employees: {{ total }}</h2>
+    </div>
+
+    {% if total > 0 %}
+
+    <div class="table-container">
+        <table>
+            <thead>
+                <tr>
+                    {% for column in results.columns %}
+                    <th>{{ column }}</th>
+                    {% endfor %}
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for row in results.itertuples(index=False, name=None) %}
+                <tr>
+                    {% for value in row %}
+                    <td>{{ value }}</td>
+                    {% endfor %}
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    {% else %}
+        <div class="no-results">
+            No employees found matching your selected filters.
+        </div>
+    {% endif %}
+
+    {% endif %}
+
+</div>
+</body>
+</html>
