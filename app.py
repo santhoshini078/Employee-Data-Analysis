@@ -8,10 +8,14 @@ app = Flask(__name__)
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 DATA_PATH = os.path.join(BASE_DIR, "Employee.csv")
 
+# Load dataset
 df = pd.read_csv(DATA_PATH)
 
-# Convert LeaveOrNot values into Yes / No
-df["LeaveStatus"] = df["LeaveOrNot"].map({0: "No", 1: "Yes"})
+# Convert LeaveOrNot into Yes / No
+df["LeaveStatus"] = df["LeaveOrNot"].map({
+    0: "No",
+    1: "Yes"
+})
 
 @app.route("/", methods=["GET", "POST"])
 def home():
@@ -31,23 +35,40 @@ def home():
     show_results = False
 
     if request.method == "POST":
+
         show_results = True
 
         for key in filters:
             filters[key] = request.form.get(key, "All")
 
+        # Start with the complete dataset
+        results = df.copy()
+
+        # Education filter
         if filters["education"] != "All":
-            results = df[df["Education"] == filters["education"]] if results.empty else results[results["Education"] == filters["education"]]
+            results = results[
+                results["Education"] == filters["education"]
+            ]
 
+        # Joining Year filter
         if filters["joining_year"] != "All":
-            results = df[df["JoiningYear"] == int(filters["joining_year"])] if results.empty else results[results["JoiningYear"] == int(filters["joining_year"])]
+            results = results[
+                results["JoiningYear"] == int(filters["joining_year"])
+            ]
 
+        # City filter
         if filters["city"] != "All":
-            results = df[df["City"] == filters["city"]] if results.empty else results[results["City"] == filters["city"]]
+            results = results[
+                results["City"] == filters["city"]
+            ]
 
+        # Payment Tier filter
         if filters["payment_tier"] != "All":
-            results = df[df["PaymentTier"] == int(filters["payment_tier"])] if results.empty else results[results["PaymentTier"] == int(filters["payment_tier"])]
+            results = results[
+                results["PaymentTier"] == int(filters["payment_tier"])
+            ]
 
+        # Age Group filter
         age_ranges = {
             "10-20": (10, 20),
             "20-30": (20, 30),
@@ -57,17 +78,29 @@ def home():
 
         if filters["age_group"] != "All":
             low, high = age_ranges[filters["age_group"]]
-            source = df if results.empty else results
-            results = source[(source["Age"] >= low) & (source["Age"] < high)]
 
+            results = results[
+                (results["Age"] >= low) &
+                (results["Age"] < high)
+            ]
+
+        # Gender filter
         if filters["gender"] != "All":
-            results = df[df["Gender"] == filters["gender"]] if results.empty else results[results["Gender"] == filters["gender"]]
+            results = results[
+                results["Gender"] == filters["gender"]
+            ]
 
+        # Ever Benched filter
         if filters["ever_benched"] != "All":
-            results = df[df["EverBenched"] == filters["ever_benched"]] if results.empty else results[results["EverBenched"] == filters["ever_benched"]]
+            results = results[
+                results["EverBenched"] == filters["ever_benched"]
+            ]
 
+        # Leave filter
         if filters["leave"] != "All":
-            results = df[df["LeaveStatus"] == filters["leave"]] if results.empty else results[results["LeaveStatus"] == filters["leave"]]
+            results = results[
+                results["LeaveStatus"] == filters["leave"]
+            ]
 
     return render_template(
         "index.html",
